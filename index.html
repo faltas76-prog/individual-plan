@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b4fd8">
+<title>Tréninkový plán U17</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column like a training card — day tabs, exercise rows with set boxes, sticky rest timer */
+:root{
+  --bg:#eef2f6; --surface:#ffffff; --ink:#0f1d33; --muted:#5b6b80; --line:#d5dde7;
+  --accent:#1b4fd8; --accent-soft:#e3ebff; --pitch:#178a4c; --pitch-soft:#dff3e7; --warn:#c2410c;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1422; --surface:#142035; --ink:#e7edf6; --muted:#97a6bb; --line:#26344d;
+  --accent:#7ea2ff; --accent-soft:#1c2b4d; --pitch:#4cc985; --pitch-soft:#143327; --warn:#fb923c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1422; --surface:#142035; --ink:#e7edf6; --muted:#97a6bb; --line:#26344d;
+  --accent:#7ea2ff; --accent-soft:#1c2b4d; --pitch:#4cc985; --pitch-soft:#143327; --warn:#fb923c; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 120px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.01em}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:6px}
+h1{font-size:44px;line-height:.95;font-weight:800;text-transform:uppercase}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:0}
+
+.week{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.week-bar{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.week-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.week-top b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pitch);border-radius:99px;transition:width .3s}
+
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tab{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;
+  padding:8px 2px 7px;font-family:var(--display);font-weight:700;font-size:17px;text-transform:uppercase;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab small{font-family:var(--body);font-size:10px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected="true"] small{color:#fff;opacity:.85}
+.tab.done:not([aria-selected="true"]){border-color:var(--pitch);background:var(--pitch-soft)}
+.tab.done small{color:var(--pitch)}
+.tab:focus-visible,button:focus-visible,input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+
+.day-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.day-head h2{font-size:30px;font-weight:800;text-transform:uppercase;line-height:1}
+.day-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.toggle input{width:18px;height:18px;accent-color:var(--pitch)}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.group-label{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--pitch);margin-top:8px;display:flex;align-items:center;gap:8px}
+.group-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;transition:border-color .2s,background .2s}
+.ex.done{border-color:var(--pitch);background:var(--pitch-soft)}
+.ex .main{min-width:0}
+.ex h3{font-size:21px;font-weight:700;line-height:1.1}
+.ex.done h3{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--pitch)}
+.dose{font-family:var(--display);font-weight:600;font-size:17px;color:var(--accent);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);margin:2px 0 0}
+.badge{display:inline-block;font-family:var(--body);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--pitch);border:1px solid var(--pitch);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:3px}
+
+.big{position:relative;width:34px;height:34px;margin-top:2px}
+.big input,.set input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.big span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--surface);transition:.15s}
+.big input:checked+span{background:var(--pitch);border-color:var(--pitch)}
+.big span svg{width:20px;height:20px;stroke:#fff;opacity:0}
+.big input:checked+span svg{opacity:1}
+
+.sets{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.set{position:relative}
+.set span{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:32px;padding:0 10px;border-radius:8px;
+  border:1.5px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);background:var(--surface);transition:.15s}
+.set input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.rest-btn{appearance:none;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;height:32px;padding:0 10px;font:600 12px var(--body);cursor:pointer;margin-left:auto}
+.rest-btn:hover{color:var(--accent);border-color:var(--accent)}
+
+.rest-day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--muted)}
+.rest-day b{color:var(--ink)}
+
+.tips{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tips h3{font-size:18px;text-transform:uppercase;margin-bottom:6px}
+.tips ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:4px}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.ghost{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 12px;font:600 13px var(--body);cursor:pointer}
+.ghost.danger{color:var(--warn);border-color:var(--warn)}
+
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:var(--bg);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  transform:translateY(110%);transition:transform .25s}
+.timer.on{transform:none}
+.timer .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.timer .t{font-family:var(--display);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:72px}
+.timer .lbl{flex:1;font-size:13px;opacity:.8;min-width:0}
+.timer button{appearance:none;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:7px 10px;font:600 12px var(--body);cursor:pointer}
+.timer.end .t{color:var(--pitch)}
+
+@media (max-width:420px){h1{font-size:36px}.tab{font-size:15px}.rest-btn{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Domácí trénink · U17</div>
+    <h1>Celé tělo <span>– 5 dní</span></h1>
+    <p class="sub">3 série každého cviku, pauza 60–90 s mezi sériemi. Odškrtávej série, cvik se splní sám.</p>
+  </header>
+
+  <section class="week" aria-label="Postup v týdnu">
+    <div class="week-bar">
+      <div class="week-top"><span id="weekLabel">Tento týden</span><b id="weekPct">0 %</b></div>
+      <div class="bar"><i id="weekFill"></i></div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section id="day" aria-live="polite"></section>
+
+  <section class="tips">
+    <h3>Tipy pro úspěch</h3>
+    <ul>
+      <li>Dbej na správnou techniku a kontrolovaný pohyb.</li>
+      <li>Začni na své úrovni a postupně zvyšuj zátěž.</li>
+      <li>Buď pravidelný, konzistence přináší výsledky.</li>
+      <li>Využij židli, ručník nebo batoh (s knihami) pro větší výzvu.</li>
+      <li>Den před zápasem vynech skoky a Nordic curl, stačí lehčí verze nebo odpočinek.</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    <span>Postup se ukládá v tomto prohlížeči, každý týden začíná znovu.</span>
+    <span id="resetBox"><button class="ghost" id="resetBtn" type="button">Vynulovat týden</button></span>
+  </div>
+</div>
+
+<div class="timer" id="timer" role="status">
+  <div class="in">
+    <div class="t" id="tVal">1:30</div>
+    <div class="lbl" id="tLbl">Pauza mezi sériemi</div>
+    <button type="button" id="t60">60 s</button>
+    <button type="button" id="t90">90 s</button>
+    <button type="button" id="tStop">Zavřít</button>
+  </div>
+</div>
+
+<script>
+const PLAN = [
+  {key:"po", short:"Po", name:"Pondělí", focus:"Spodní část těla & core", ex:[
+    {id:"po1", n:"Dřep s vlastní vahou", d:"3 × 15"},
+    {id:"po2", n:"Výpad vzad", d:"3 × 12", note:"na každou nohu"},
+    {id:"po3", n:"Zvedání pánve (hip thrust)", d:"3 × 15"},
+    {id:"po4", n:"Plank", d:"3 × 30–45 s"},
+    {id:"po5", n:"Copenhagen plank", d:"3 × 15–20 s", note:"na každou stranu · posiluje třísla a adduktory", bonus:true},
+    {id:"po6", n:"Nordic hamstring curl", d:"3 × 5", note:"chodidla pod gauč nebo drží parťák · prevence zranění zadního stehna", bonus:true},
+  ]},
+  {key:"ut", short:"Út", name:"Úterý", focus:"Horní část těla (tlak)", ex:[
+    {id:"ut1", n:"Kliky", d:"3 × 10–15"},
+    {id:"ut2", n:"Pike kliky (kladkové)", d:"3 × 8–12"},
+    {id:"ut3", n:"Dipy na židli", d:"3 × 12–15"},
+    {id:"ut4", n:"Poklep na rameno v planku", d:"3 × 20", note:"10 na každou stranu"},
+    {id:"ut5", n:"Boční plank", d:"3 × 30 s", note:"na každou stranu · stabilita trupu při soubojích", bonus:true},
+    {id:"ut6", n:"Dead bug", d:"3 × 10", note:"na každou stranu · bedra stále na zemi", bonus:true},
+  ]},
+  {key:"st", short:"St", name:"Středa", focus:"Celé tělo & kardio", ex:[
+    {id:"st1", n:"Vysoká kolena", d:"3 × 30 s"},
+    {id:"st2", n:"Horolezec (mountain climber)", d:"3 × 30 s"},
+    {id:"st3", n:"Dřep s tlakem nad hlavu", d:"3 × 12"},
+    {id:"st4", n:"Panák (jumping jack)", d:"3 × 40 s"},
+    {id:"st5", n:"Bruslařské poskoky (skater jumps)", d:"3 × 10", note:"na každou stranu · měkký dopad, změna směru", bonus:true},
+    {id:"st6", n:"Rychlé nášlapy (fast feet)", d:"3 × 15 s", note:"maximální frekvence na špičkách", bonus:true},
+  ]},
+  {key:"ct", short:"Čt", name:"Čtvrtek", focus:"Horní část těla (tah)", ex:[
+    {id:"ct1", n:"Přítahy v předklonu", d:"3 × 10–12", note:"bez vybavení, nebo s batohem"},
+    {id:"ct2", n:"Přítahy ručníku (towel row)", d:"3 × 12–15"},
+    {id:"ct3", n:"Superman", d:"3 × 15"},
+    {id:"ct4", n:"Výdrž v prohnutí („lodička“)", d:"3 × 20–30 s"},
+    {id:"ct5", n:"Výpony na lýtka jednonož", d:"3 × 15", note:"na každou nohu · na schodu, pomalu dolů", bonus:true},
+    {id:"ct6", n:"Jednonožní mrtvý tah", d:"3 × 10", note:"na každou nohu · rovnováha a zadní stehna", bonus:true},
+  ]},
+  {key:"pa", short:"Pá", name:"Pátek", focus:"Celé tělo & kondice", ex:[
+    {id:"pa1", n:"Burpee", d:"3 × 8–12"},
+    {id:"pa2", n:"Dřep s výskokem", d:"3 × 12"},
+    {id:"pa3", n:"Výpad vpřed s přitažením kolene", d:"3 × 10", note:"na každou nohu"},
+    {id:"pa4", n:"Bicyklové sklapovačky", d:"3 × 20", note:"10 na každou stranu"},
+    {id:"pa5", n:"Výpad do strany", d:"3 × 10", note:"na každou stranu · pohyblivost kyčlí a třísel", bonus:true},
+    {id:"pa6", n:"Sprint na místě", d:"3 × 15 s", note:"naplno, mezi sériemi 60 s", bonus:true},
+  ]},
+  {key:"vk", short:"Ví", name:"Víkend", focus:"Odpočinek & regenerace", rest:true, ex:[
+    {id:"vk1", n:"Zápas nebo lehký výklus 20 min", d:"1 ×"},
+    {id:"vk2", n:"Protažení celého těla", d:"10–15 min"},
+    {id:"vk3", n:"Válcování (foam roller)", d:"10 min", note:"stehna, lýtka, hýždě"},
+    {id:"vk4", n:"Spánek alespoň 8 hodin", d:"2 noci"},
+  ]},
+];
+const SETS = 3;
+
+/* ---------- týden + úložiště ---------- */
+function mondayOf(d){const x=new Date(d);x.setHours(0,0,0,0);const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
+const monday = mondayOf(new Date());
+const weekKey = "tp-u17-" + monday.toISOString().slice(0,10);
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let state = load(weekKey,{});            // { exId: [bool,bool,bool] }
+let showBonus = load("tp-u17-bonus",true);
+
+const fmt = d => d.getDate()+". "+(d.getMonth()+1)+".";
+const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+document.getElementById("weekLabel").textContent = "Týden " + fmt(monday) + " – " + fmt(sunday);
+
+/* ---------- výpočty ---------- */
+function setsOf(ex, day){return day.rest?1:SETS}
+function getSets(ex, day){const n=setsOf(ex,day);const a=state[ex.id]||[];return Array.from({length:n},(_,i)=>!!a[i])}
+function isDone(ex, day){return getSets(ex,day).every(Boolean)}
+function visibleEx(day){return day.ex.filter(e=>showBonus||!e.bonus)}
+function dayProgress(day){const ex=visibleEx(day);const done=ex.filter(e=>isDone(e,day)).length;return {done,total:ex.length}}
+
+/* ---------- vykreslení ---------- */
+const todayIdx = Math.min((new Date().getDay()+6)%7,5);
+let current = todayIdx;
+const check = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function renderTabs(){
+  const t=document.getElementById("tabs");
+  t.innerHTML = PLAN.map((d,i)=>{
+    const p=dayProgress(d);
+    const done=p.total&&p.done===p.total;
+    return `<button class="tab${done?" done":""}" role="tab" id="tab-${d.key}" aria-selected="${i===current}" data-i="${i}">${d.short}<small>${done?"✓":p.done+"/"+p.total}</small></button>`;
+  }).join("");
+}
+
+function exHTML(ex, day){
+  const sets=getSets(ex,day), done=sets.every(Boolean);
+  const setBoxes = day.rest ? "" : `<div class="sets">${sets.map((s,i)=>`
+      <label class="set"><input type="checkbox" id="${ex.id}-s${i}" data-ex="${ex.id}" data-s="${i}" ${s?"checked":""} aria-label="${ex.n}, série ${i+1}"><span>Série ${i+1}</span></label>`).join("")}
+      <button class="rest-btn" type="button" data-rest="90">⏱ Pauza</button></div>`;
+  return `<article class="ex${done?" done":""}">
+    <label class="big"><input type="checkbox" id="${ex.id}-all" data-all="${ex.id}" ${done?"checked":""} aria-label="${ex.n} hotovo"><span>${check}</span></label>
+    <div class="main">
+      <h3>${ex.n}${ex.bonus?'<span class="badge">Fotbal</span>':""}</h3>
+      <div class="dose">${ex.d}</div>
+      ${ex.note?`<p class="note">${ex.note}</p>`:""}
+    </div>
+    ${setBoxes}
+  </article>`;
+}
+
+function renderDay(){
+  const day=PLAN[current], p=dayProgress(day);
+  const base=day.ex.filter(e=>!e.bonus), bonus=day.ex.filter(e=>e.bonus);
+  let html=`<div class="day-head">
+      <div><h2>${day.name}</h2><p>${day.focus} · hotovo ${p.done} z ${p.total}</p></div>
+      ${day.rest?"":`<label class="toggle"><input type="checkbox" id="bonusToggle" ${showBonus?"checked":""}> Fotbalové cviky navíc</label>`}
+    </div>`;
+  if(day.rest){
+    html+=`<div class="rest-day" style="margin-top:12px"><b>Volno od posilování.</b> Tělo roste při odpočinku. Odškrtni, co z regenerace jsi zvládl.</div>`;
+  }
+  html+=`<div class="list" style="margin-top:12px">${base.map(e=>exHTML(e,day)).join("")}`;
+  if(bonus.length&&showBonus){
+    html+=`<div class="group-label">Navíc pro fotbalisty U17</div>${bonus.map(e=>exHTML(e,day)).join("")}`;
+  }
+  html+=`</div>`;
+  document.getElementById("day").innerHTML=html;
+}
+
+function renderWeek(){
+  let d=0,t=0; PLAN.forEach(day=>{if(day.rest)return;const p=dayProgress(day);d+=p.done;t+=p.total});
+  const pct=t?Math.round(d/t*100):0;
+  document.getElementById("weekPct").textContent=pct+" %";
+  document.getElementById("weekFill").style.width=pct+"%";
+}
+function render(){renderTabs();renderDay();renderWeek()}
+
+/* ---------- události ---------- */
+document.getElementById("tabs").addEventListener("click",e=>{
+  const b=e.target.closest(".tab"); if(!b)return; current=+b.dataset.i; render();
+});
+document.getElementById("day").addEventListener("change",e=>{
+  const el=e.target, day=PLAN[current];
+  if(el.id==="bonusToggle"){showBonus=el.checked;save("tp-u17-bonus",showBonus);render();return}
+  if(el.dataset.all){
+    const ex=day.ex.find(x=>x.id===el.dataset.all);
+    state[ex.id]=Array(setsOf(ex,day)).fill(el.checked);
+  } else if(el.dataset.ex){
+    const ex=day.ex.find(x=>x.id===el.dataset.ex);
+    const a=getSets(ex,day); a[+el.dataset.s]=el.checked; state[ex.id]=a;
+    if(el.checked && !a.every(Boolean)) startTimer(90);
+  }
+  save(weekKey,state);
+  const y=window.scrollY; render(); window.scrollTo(0,y);
+});
+document.getElementById("day").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rest]"); if(b) startTimer(+b.dataset.rest);
+});
+
+/* reset s potvrzením přímo na stránce */
+const resetBox=document.getElementById("resetBox");
+resetBox.addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id==="resetBtn"){resetBox.innerHTML='Opravdu? <button class="ghost danger" id="resetYes" type="button">Vynulovat</button> <button class="ghost" id="resetNo" type="button">Zpět</button>'}
+  else if(id==="resetYes"){state={};save(weekKey,state);render();resetBox.innerHTML='<button class="ghost" id="resetBtn" type="button">Vynulovat týden</button>'}
+  else if(id==="resetNo"){resetBox.innerHTML='<button class="ghost" id="resetBtn" type="button">Vynulovat týden</button>'}
+});
+
+/* ---------- časovač pauzy ---------- */
+const timer=document.getElementById("timer"), tVal=document.getElementById("tVal"), tLbl=document.getElementById("tLbl");
+let tInt=null, left=0;
+function show(){tVal.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
+function startTimer(s){
+  clearInterval(tInt); left=s; timer.classList.add("on"); timer.classList.remove("end"); tLbl.textContent="Pauza mezi sériemi"; show();
+  tInt=setInterval(()=>{left--; show(); if(left<=0){clearInterval(tInt);timer.classList.add("end");tLbl.textContent="Další série!";try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000);
+}
+document.getElementById("t60").onclick=()=>startTimer(60);
+document.getElementById("t90").onclick=()=>startTimer(90);
+document.getElementById("tStop").onclick=()=>{clearInterval(tInt);timer.classList.remove("on")};
+
+render();
+</script>
+</body>
+</html>
