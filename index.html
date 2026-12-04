@@ -62,6 +62,13 @@ h1 span{color:var(--accent)}
 .group-label{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--pitch);margin-top:8px;display:flex;align-items:center;gap:8px}
 .group-label::after{content:"";flex:1;height:1px;background:var(--line)}
 
+.act-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.act-head>div{flex:1;min-width:200px}
+.act-label{color:var(--accent);margin-top:0}
+.act-label::after{background:var(--accent-soft)}
+.ex.act{padding:10px 14px;align-items:center}
+.ex.act h3{font-size:18px}
+.ex.act .dose{font-size:15px}
 .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;transition:border-color .2s,background .2s}
 .ex.done{border-color:var(--pitch);background:var(--pitch-soft)}
 .ex .main{min-width:0}
@@ -118,7 +125,7 @@ h1 span{color:var(--accent)}
   <header>
     <div class="eyebrow">Domácí trénink · U17</div>
     <h1>Celé tělo <span>– 5 dní</span></h1>
-    <p class="sub">3 série každého cviku, pauza 60–90 s mezi sériemi. Odškrtávej série, cvik se splní sám.</p>
+    <p class="sub">Každý den začni 10minutovou aktivací s válcem a expandery. Pak 3 série každého cviku, pauza 60–90 s. Odškrtávej série, cvik se splní sám.</p>
   </header>
 
   <section class="week" aria-label="Postup v týdnu">
@@ -135,6 +142,7 @@ h1 span{color:var(--accent)}
   <section class="tips">
     <h3>Tipy pro úspěch</h3>
     <ul>
+      <li>Bez aktivace necvič: válec a gumy připraví svaly a sníží riziko zranění.</li>
       <li>Dbej na správnou techniku a kontrolovaný pohyb.</li>
       <li>Začni na své úrovni a postupně zvyšuj zátěž.</li>
       <li>Buď pravidelný, konzistence přináší výsledky.</li>
@@ -208,6 +216,49 @@ const PLAN = [
     {id:"vk4", n:"Spánek alespoň 8 hodin", d:"2 noci"},
   ]},
 ];
+const ACT = {
+  po:[
+    {n:"Válec: přední a zadní strana stehen", d:"2 min", note:"pomalu, cca 30 s na partii, na citlivém místě se zastav a dýchej"},
+    {n:"Válec: hýždě a lýtka", d:"1–2 min"},
+    {n:"Monster walk s minigumou", d:"2 × 10 kroků", note:"guma nad koleny, vpřed i vzad, lehce pokrčená kolena"},
+    {n:"Clamshell s minigumou", d:"15 × na stranu", note:"aktivace středního hýžďového svalu"},
+    {n:"Most s minigumou nad koleny", d:"15 ×", note:"tlač kolena od sebe proti gumě"},
+    {n:"Kyvy nohou vpřed a do strany", d:"10 × na nohu"},
+  ],
+  ut:[
+    {n:"Válec: hrudní páteř", d:"1 min", note:"ruce za hlavou, jen hrudní část, ne bedra"},
+    {n:"Válec: široký sval zádový", d:"1 min na stranu"},
+    {n:"Roztahování expanderu před hrudníkem", d:"2 × 15", note:"band pull-apart, lopatky k sobě"},
+    {n:"Přetahování expanderu nad hlavou", d:"10 ×", note:"široký úchop, propnuté paže, pomalu"},
+    {n:"Face pull s expanderem", d:"15 ×", note:"guma uchycená ve výšce obličeje, např. za kliku"},
+    {n:"Kliky o zeď nebo na kolenou", d:"10 ×", note:"rozehřátí ramen před kliky"},
+  ],
+  st:[
+    {n:"Válec: stehna a lýtka", d:"2 min"},
+    {n:"Válec: hýždě a třísla", d:"1–2 min", note:"vnitřní stranu stehna válcuj vleže na břiše"},
+    {n:"Chůze do strany s minigumou", d:"2 × 10 kroků na stranu", note:"lateral band walk, trup rovně"},
+    {n:"Dřep s minigumou nad koleny", d:"12 ×", note:"kolena nepadají dovnitř"},
+    {n:"Výpad s rotací trupu", d:"6 × na stranu"},
+    {n:"Skipping na místě", d:"2 × 20 s"},
+  ],
+  ct:[
+    {n:"Válec: hrudní páteř a záda", d:"2 min"},
+    {n:"Válec: šíje a ramena", d:"1 min", note:"válec pod lopatkami, opatrně"},
+    {n:"Přítah expanderu vestoje", d:"15 ×", note:"guma uchycená před tebou, lokty podél těla"},
+    {n:"Y-T-W s expanderem", d:"8 × každé písmeno", note:"lehký odpor, pohyb z lopatek"},
+    {n:"Kočičí hřbet (kočka–kráva)", d:"8 ×"},
+    {n:"Rotace hrudní páteře v kleku", d:"8 × na stranu"},
+  ],
+  pa:[
+    {n:"Válec: celé nohy", d:"3 min", note:"stehna, hýždě, lýtka, třísla"},
+    {n:"Monster walk s minigumou", d:"2 × 10 kroků"},
+    {n:"Chůze do strany s minigumou", d:"2 × 10 kroků na stranu"},
+    {n:"Kyvy nohou vpřed a do strany", d:"10 × na nohu"},
+    {n:"Poskoky z kotníků (pogo)", d:"2 × 15", note:"rychlé, krátký kontakt se zemí"},
+    {n:"Vysoká kolena a zakopávání", d:"2 × 15 s", note:"postupně zvyšuj tempo"},
+  ],
+};
+PLAN.forEach(day=>{ (ACT[day.key]||[]).slice().reverse().forEach((a,i)=>day.ex.unshift({...a,id:day.key+"a"+(ACT[day.key].length-1-i),act:true})); });
 const SETS = 3;
 
 /* ---------- týden + úložiště ---------- */
@@ -224,7 +275,7 @@ const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
 document.getElementById("weekLabel").textContent = "Týden " + fmt(monday) + " – " + fmt(sunday);
 
 /* ---------- výpočty ---------- */
-function setsOf(ex, day){return day.rest?1:SETS}
+function setsOf(ex, day){return (day.rest||ex.act)?1:SETS}
 function getSets(ex, day){const n=setsOf(ex,day);const a=state[ex.id]||[];return Array.from({length:n},(_,i)=>!!a[i])}
 function isDone(ex, day){return getSets(ex,day).every(Boolean)}
 function visibleEx(day){return day.ex.filter(e=>showBonus||!e.bonus)}
@@ -246,10 +297,10 @@ function renderTabs(){
 
 function exHTML(ex, day){
   const sets=getSets(ex,day), done=sets.every(Boolean);
-  const setBoxes = day.rest ? "" : `<div class="sets">${sets.map((s,i)=>`
+  const setBoxes = (day.rest||ex.act) ? "" : `<div class="sets">${sets.map((s,i)=>`
       <label class="set"><input type="checkbox" id="${ex.id}-s${i}" data-ex="${ex.id}" data-s="${i}" ${s?"checked":""} aria-label="${ex.n}, série ${i+1}"><span>Série ${i+1}</span></label>`).join("")}
       <button class="rest-btn" type="button" data-rest="90">⏱ Pauza</button></div>`;
-  return `<article class="ex${done?" done":""}">
+  return `<article class="ex${ex.act?" act":""}${done?" done":""}">
     <label class="big"><input type="checkbox" id="${ex.id}-all" data-all="${ex.id}" ${done?"checked":""} aria-label="${ex.n} hotovo"><span>${check}</span></label>
     <div class="main">
       <h3>${ex.n}${ex.bonus?'<span class="badge">Fotbal</span>':""}</h3>
@@ -262,7 +313,7 @@ function exHTML(ex, day){
 
 function renderDay(){
   const day=PLAN[current], p=dayProgress(day);
-  const base=day.ex.filter(e=>!e.bonus), bonus=day.ex.filter(e=>e.bonus);
+  const act=day.ex.filter(e=>e.act), base=day.ex.filter(e=>!e.bonus&&!e.act), bonus=day.ex.filter(e=>e.bonus);
   let html=`<div class="day-head">
       <div><h2>${day.name}</h2><p>${day.focus} · hotovo ${p.done} z ${p.total}</p></div>
       ${day.rest?"":`<label class="toggle"><input type="checkbox" id="bonusToggle" ${showBonus?"checked":""}> Fotbalové cviky navíc</label>`}
@@ -270,7 +321,11 @@ function renderDay(){
   if(day.rest){
     html+=`<div class="rest-day" style="margin-top:12px"><b>Volno od posilování.</b> Tělo roste při odpočinku. Odškrtni, co z regenerace jsi zvládl.</div>`;
   }
-  html+=`<div class="list" style="margin-top:12px">${base.map(e=>exHTML(e,day)).join("")}`;
+  html+=`<div class="list" style="margin-top:12px">`;
+  if(act.length){
+    html+=`<div class="act-head"><div><div class="group-label act-label">Aktivace · 10 minut</div><p class="note">Povinně před každým tréninkem. Nejdřív masážní válec, pak expandery a minigumy, nakonec dynamické rozcvičení.</p></div><button class="ghost" type="button" data-act="600">⏱ Spustit 10 min</button></div>${act.map(e=>exHTML(e,day)).join("")}<div class="group-label">Hlavní trénink</div>`;
+  }
+  html+=base.map(e=>exHTML(e,day)).join("");
   if(bonus.length&&showBonus){
     html+=`<div class="group-label">Navíc pro fotbalisty U17</div>${bonus.map(e=>exHTML(e,day)).join("")}`;
   }
@@ -306,6 +361,7 @@ document.getElementById("day").addEventListener("change",e=>{
 });
 document.getElementById("day").addEventListener("click",e=>{
   const b=e.target.closest("[data-rest]"); if(b) startTimer(+b.dataset.rest);
+  const a=e.target.closest("[data-act]"); if(a) startTimer(+a.dataset.act,"Aktivace: válec, gumy, rozcvičení");
 });
 
 /* reset s potvrzením přímo na stránce */
@@ -321,9 +377,9 @@ resetBox.addEventListener("click",e=>{
 const timer=document.getElementById("timer"), tVal=document.getElementById("tVal"), tLbl=document.getElementById("tLbl");
 let tInt=null, left=0;
 function show(){tVal.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
-function startTimer(s){
-  clearInterval(tInt); left=s; timer.classList.add("on"); timer.classList.remove("end"); tLbl.textContent="Pauza mezi sériemi"; show();
-  tInt=setInterval(()=>{left--; show(); if(left<=0){clearInterval(tInt);timer.classList.add("end");tLbl.textContent="Další série!";try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000);
+function startTimer(s,label){
+  clearInterval(tInt); left=s; timer.classList.add("on"); timer.classList.remove("end"); tLbl.textContent=label||"Pauza mezi sériemi"; show();
+  tInt=setInterval(()=>{left--; show(); if(left<=0){clearInterval(tInt);timer.classList.add("end");tLbl.textContent=label?"Aktivace hotová, jdeme trénovat!":"Další série!";try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}},1000);
 }
 document.getElementById("t60").onclick=()=>startTimer(60);
 document.getElementById("t90").onclick=()=>startTimer(90);
